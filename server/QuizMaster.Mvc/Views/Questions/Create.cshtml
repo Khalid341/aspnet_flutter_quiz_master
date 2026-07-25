@@ -1,0 +1,36 @@
+@{
+    ViewData["Title"] = "Add Question";
+    var quiz = ViewBag.Quiz as QuizMaster.Mvc.Models.Quiz;
+}
+
+<h1>Add Question to @quiz?.Emoji @quiz?.Title</h1>
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Create" asp-route-quizId="@quiz?.Id" method="post">
+            @Html.AntiForgeryToken()
+            <div class="mb-3">
+                <label class="form-label">Question Text</label>
+                <input type="text" name="text" class="form-control" required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Answers (exactly 4, mark one as correct)</label>
+                @for (var i = 0; i < 4; i++)
+                {
+                    <div class="input-group mb-2">
+                        <span class="input-group-text">
+                            <input type="radio" name="correctIndex" value="@i" @(i == 0 ? "checked" : "") />
+                        </span>
+                        <input type="text" name="answerTexts" class="form-control"
+                               placeholder="Answer @(i + 1)" required />
+                    </div>
+                }
+                <small class="text-muted">Select the radio button next to the correct answer.</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Add Question</button>
+            <a asp-action="Index" asp-route-quizId="@quiz?.Id" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>

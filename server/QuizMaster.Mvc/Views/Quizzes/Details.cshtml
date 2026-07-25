@@ -1,0 +1,65 @@
+@model QuizMaster.Mvc.Models.Quiz
+@{
+    ViewData["Title"] = Model.Title;
+    var leaderboard = ViewBag.Leaderboard as IEnumerable<QuizMaster.Mvc.Models.QuizResult> ?? Enumerable.Empty<QuizMaster.Mvc.Models.QuizResult>();
+}
+
+<h1>@Model.Emoji @Model.Title</h1>
+<p class="text-muted">@Model.Description</p>
+
+<div class="mb-3">
+    <span class="badge bg-info text-dark">@Model.Category</span>
+    @{
+        var diffColor = Model.Difficulty switch
+        {
+            QuizMaster.Mvc.Models.Difficulty.Easy => "bg-success",
+            QuizMaster.Mvc.Models.Difficulty.Medium => "bg-warning text-dark",
+            QuizMaster.Mvc.Models.Difficulty.Hard => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+    <span class="badge @diffColor">@Model.Difficulty</span>
+    <span class="badge bg-secondary">@Model.Questions.Count questions</span>
+</div>
+
+<div class="mb-4">
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-sm">Edit</a>
+    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger btn-sm">Delete</a>
+    <a asp-controller="Questions" asp-action="Index" asp-route-quizId="@Model.Id" class="btn btn-outline-secondary btn-sm">Manage Questions</a>
+</div>
+
+<h3>Leaderboard (Top 10)</h3>
+@if (!leaderboard.Any())
+{
+    <p class="text-muted">No results yet.</p>
+}
+else
+{
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>#</th>
+                <th>Player</th>
+                <th>Score</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                var rank = 1;
+            }
+            @foreach (var result in leaderboard)
+            {
+                <tr>
+                    <td>@rank</td>
+                    <td>@result.PlayerName</td>
+                    <td>@result.Score / @result.TotalQuestions</td>
+                    <td>@result.TakenAt.ToString("g")</td>
+                </tr>
+                rank++;
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-action="Index" class="btn btn-secondary">Back to Quizzes</a>

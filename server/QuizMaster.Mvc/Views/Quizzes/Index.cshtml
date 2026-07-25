@@ -1,0 +1,51 @@
+@model IEnumerable<QuizMaster.Mvc.Models.Quiz>
+@{
+    ViewData["Title"] = "Quizzes";
+}
+
+<h1 class="mb-4">Quizzes</h1>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    @foreach (var quiz in Model)
+    {
+        var bestScore = quiz.Results.Any() ? quiz.Results.Max(r => r.Score) : (int?)null;
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="fs-1 me-3">@quiz.Emoji</span>
+                        <div>
+                            <h5 class="card-title mb-0">@quiz.Title</h5>
+                            <span class="badge bg-info text-dark">@quiz.Category</span>
+                            @{
+                                var diffColor = quiz.Difficulty switch
+                                {
+                                    QuizMaster.Mvc.Models.Difficulty.Easy => "bg-success",
+                                    QuizMaster.Mvc.Models.Difficulty.Medium => "bg-warning text-dark",
+                                    QuizMaster.Mvc.Models.Difficulty.Hard => "bg-danger",
+                                    _ => "bg-secondary"
+                                };
+                            }
+                            <span class="badge @diffColor">@quiz.Difficulty</span>
+                        </div>
+                    </div>
+                    <p class="card-text text-muted">@quiz.Description</p>
+                </div>
+                <div class="card-footer d-flex justify-content-between align-items-center">
+                    <span class="text-muted small">
+                        @quiz.Questions.Count questions
+                        @if (bestScore.HasValue)
+                        {
+                            <span> · Best: @bestScore/@quiz.Questions.Count</span>
+                        }
+                    </span>
+                    <a asp-action="Details" asp-route-id="@quiz.Id" class="btn btn-primary btn-sm">View</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="mt-3 text-muted small">
+    💡 Play quizzes on mobile via the Flutter app — scan the QR or open <code>http://localhost:5005/api/quizzes</code>
+</div>
